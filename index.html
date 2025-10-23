@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SERAPHIM.PROTOCOL // CRIMSON ITERATION</title>
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           CORE SYSTEM VARIABLES - CHROMATIC BLOOD PALETTE
+           ═══════════════════════════════════════════════════════════ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --blood-primary: #8B0000;
+            --blood-secondary: #DC143C;
+            --blood-glow: #FF0000;
+            --void-black: #0a0000;
+            --void-deep: #1a0505;
+            --chrome-white: #ffffff;
+            --chrome-dim: #ffcccc;
+            --border-glow: 0 0 10px var(--blood-glow), 0 0 20px var(--blood-glow);
+        }
+
+        body {
+            background: var(--void-black);
+            color: var(--chrome-dim);
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           CANVAS LAYER - THREEJS PARTICLE SERAPH BACKGROUND
+           ═══════════════════════════════════════════════════════════ */
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           LAYOUT GRID - ASYMMETRIC SIDEBAR ARCHITECTURE
+           ═══════════════════════════════════════════════════════════ */
+        .container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            min-height: 100vh;
+            max-width: 1800px;
+            margin: 0 auto;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           LEFT SIDEBAR - SYSTEM STATUS & NAVIGATION MODULE
+           ═══════════════════════════════════════════════════════════ */
+        .sidebar-left {
+            flex: 0 0 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .widget {
+            background: rgba(10, 0, 0, 0.85);
+            border: 2px solid var(--blood-secondary);
+            padding: 15px;
+            box-shadow: var(--border-glow);
+            transition: all 0.3s ease;
+        }
+
+        .widget:hover {
+            border-color: var(--blood-glow);
+            box-shadow: 0 0 15px var(--blood-glow), 0 0 30px var(--blood-glow);
+            transform: translateY(-2px);
+        }
+
+        .widget-header {
+            color: var(--chrome-white);
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--blood-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Profile Widget */
+        .profile-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--void-deep), var(--blood-primary));
+            border: 2px solid var(--blood-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--blood-glow);
+            text-shadow: 0 0 20px var(--blood-glow);
+        }
+
+        .profile-name {
+            font-size: 18px;
+            color: var(--chrome-white);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .profile-status {
+            font-size: 11px;
+            color: var(--chrome-dim);
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Navigation Widget */
+        nav ul {
+            list-style: none;
+        }
+
+        nav li {
+            margin: 8px 0;
+        }
+
+        nav a {
+            color: var(--chrome-dim);
+            text-decoration: none;
+            display: block;
+            padding: 8px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--chrome-white);
+            border-left-color: var(--blood-glow);
+            background: rgba(139, 0, 0, 0.2);
+            padding-left: 15px;
+        }
+
+        /* Marquee Widget */
+        .marquee-container {
+            height: 150px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .marquee-vertical {
+            animation: scroll-up 15s linear infinite;
+        }
+
+        .marquee-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(220, 20, 60, 0.3);
+            font-size: 11px;
+        }
+
+        @keyframes scroll-up {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        /* Status Widget */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--blood-glow);
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 5px var(--blood-glow); }
+            50% { opacity: 0.5; box-shadow: 0 0 15px var(--blood-glow); }
+        }
+
+        /* Clock Widget */
+        #clock {
+            font-size: 24px;
+            color: var(--chrome-white);
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--blood-glow);
+        }
+
+        #date {
+            font-size: 11px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           MAIN CONTENT AREA - TABBED INTERACTIVE DISPLAYS
+           ═══════════════════════════════════════════════════════════ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--void-deep), var(--blood-primary));
+            border: 2px solid var(--blood-secondary);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 0, 0, 0.1), transparent);
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        h1 {
+            font-size: 42px;
+            color: var(--chrome-white);
+            text-shadow: 0 0 20px var(--blood-glow);
+            letter-spacing: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--chrome-dim);
+            margin-top: 10px;
+            letter-spacing: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Tab System */
+        .tab-container {
+            background: rgba(10, 0, 0, 0.85);
+            border: 2px solid var(--blood-secondary);
+            box-shadow: var(--border-glow);
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid var(--blood-secondary);
+            background: var(--void-deep);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            color: var(--chrome-dim);
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-right: 1px solid var(--blood-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:last-child {
+            border-right: none;
+        }
+
+        .tab-button:hover {
+            background: rgba(139, 0, 0, 0.3);
+            color: var(--chrome-white);
+        }
+
+        .tab-button.active {
+            background: var(--blood-primary);
+            color: var(--chrome-white);
+            box-shadow: inset 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Three.js Canvas Containers */
+        .canvas-display {
+            width: 100%;
+            height: 400px;
+            border: 2px solid var(--blood-secondary);
+            margin: 15px 0;
+            box-shadow: inset 0 0 30px rgba(139, 0, 0, 0.5);
+        }
+
+        /* Scrollbox */
+        .scrollbox {
+            height: 300px;
+            overflow-y: scroll;
+            padding: 15px;
+            background: rgba(26, 5, 5, 0.6);
+            border: 1px solid var(--blood-secondary);
+            margin: 15px 0;
+        }
+
+        .scrollbox::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .scrollbox::-webkit-scrollbar-track {
+            background: var(--void-deep);
+        }
+
+        .scrollbox::-webkit-scrollbar-thumb {
+            background: var(--blood-secondary);
+            border-radius: 5px;
+        }
+
+        .scrollbox::-webkit-scrollbar-thumb:hover {
+            background: var(--blood-glow);
+        }
+
+        .journal-entry {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(220, 20, 60, 0.3);
+        }
+
+        .journal-date {
+            color: var(--blood-glow);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .journal-title {
+            color: var(--chrome-white);
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        /* Flipcard */
+        .flipcard-container {
+            perspective: 1000px;
+            height: 300px;
+            margin: 15px 0;
+        }
+
+        .flipcard {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .flipcard-container:hover .flipcard {
+            transform: rotateY(180deg);
+        }
+
+        .flipcard-front, .flipcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 2px solid var(--blood-secondary);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flipcard-front {
+            background: linear-gradient(135deg, var(--void-deep), var(--blood-primary));
+        }
+
+        .flipcard-back {
+            background: linear-gradient(135deg, var(--blood-primary), var(--void-deep));
+            transform: rotateY(180deg);
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--void-deep), var(--blood-primary));
+            border: 2px solid var(--blood-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--blood-glow);
+            text-shadow: 0 0 15px var(--blood-glow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--blood-glow);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           RIGHT SIDEBAR - AUXILIARY SYSTEMS & EASTER EGGS
+           ═══════════════════════════════════════════════════════════ */
+        .sidebar-right {
+            flex: 0 0 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Music Player Widget */
+        .player-controls {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .player-btn {
+            background: var(--blood-primary);
+            border: 1px solid var(--blood-secondary);
+            color: var(--chrome-white);
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .player-btn:hover {
+            background: var(--blood-glow);
+            box-shadow: 0 0 10px var(--blood-glow);
+        }
+
+        /* Chat Widget */
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(26, 5, 5, 0.6);
+            border: 1px solid var(--blood-secondary);
+            font-size: 11px;
+        }
+
+        .chat-message {
+            margin-bottom: 8px;
+        }
+
+        .chat-user {
+            color: var(--blood-glow);
+            font-weight: bold;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 5px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: var(--void-deep);
+            border: 1px solid var(--blood-secondary);
+            color: var(--chrome-dim);
+            padding: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .chat-input button {
+            background: var(--blood-primary);
+            border: 1px solid var(--blood-secondary);
+            color: var(--chrome-white);
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        /* Stats Widget */
+        .stat-bar {
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-bar-fill {
+            height: 15px;
+            background: var(--void-deep);
+            border: 1px solid var(--blood-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blood-primary), var(--blood-glow));
+            transition: width 2s ease;
+            box-shadow: 0 0 10px var(--blood-glow);
+        }
+
+        /* Easter Egg - Hidden Terminal */
+        .terminal-widget {
+            background: #000000;
+            border: 2px solid var(--blood-glow);
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            height: 200px;
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            margin: 3px 0;
+        }
+
+        .terminal-prompt {
+            color: var(--blood-glow);
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--chrome-white);
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            width: 80%;
+            outline: none;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           RESPONSIVE BREAKPOINTS
+           ═══════════════════════════════════════════════════════════ */
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar-left, .sidebar-right {
+                flex: 1;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+
+            .tab-button {
+                font-size: 10px;
+                padding: 10px;
+            }
+
+            .canvas-display {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════
+         BACKGROUND LAYER - THREEJS PARTICLE SERAPH
+         ═══════════════════════════════════════════════════════════ -->
+    <canvas id="background-canvas"></canvas>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MAIN LAYOUT CONTAINER
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="container">
+        <!-- LEFT SIDEBAR - EDITABLE PROFILE & NAVIGATION -->
+        <aside class="sidebar-left">
+            <!-- Profile Widget -->
+            <div class="widget">
+                <div class="widget-header">[ENTITY.PROFILE]</div>
+                <div class="profile-image">&#9763;</div>
+                <div class="profile-name">SERAPHIM-07</div>
+                <div class="profile-status">dimensional.breach.protocol // active</div>
+            </div>
+
+            <!-- Navigation Widget -->
+            <nav class="widget">
+                <div class="widget-header">[NAVIGATION.SYS]</div>
+                <ul>
+                    <li><a href="#home">&gt; HOME.TERMINAL</a></li>
+                    <li><a href="#about">&gt; ENTITY.DATA</a></li>
+                    <li><a href="#projects">&gt; ARCHIVE.PROJECTS</a></li>
+                    <li><a href="#journal">&gt; MEMORY.LOG</a></li>
+                    <li><a href="#gallery">&gt; VISUAL.CACHE</a></li>
+                    <li><a href="#contact">&gt; SIGNAL.LINK</a></li>
+                </ul>
+            </nav>
+
+            <!-- Status Widget -->
+            <div class="widget">
+                <div class="widget-header">[SYSTEM.STATUS]</div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>SERAPH.CORES: ONLINE</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>WING.ARRAY: DEPLOYED</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>VOID.BRIDGE: STABLE</span>
+                </div>
+            </div>
+
+            <!-- Clock Widget -->
+            <div class="widget">
+                <div class="widget-header">[TEMPORAL.SYNC]</div>
+                <div id="clock">00:00:00</div>
+                <div id="date">LOADING...</div>
+            </div>
+
+            <!-- Vertical Marquee Widget -->
+            <div class="widget">
+                <div class="widget-header">[DATA.STREAM]</div>
+                <div class="marquee-container">
+                    <div class="marquee-vertical">
+                        <div class="marquee-item">&gt;&gt; CRIMSON.PROTOCOL initiated...</div>
+                        <div class="marquee-item">&gt;&gt; Wing systems calibrated</div>
+                        <div class="marquee-item">&gt;&gt; Entity presence confirmed</div>
+                        <div class="marquee-item">&gt;&gt; Dimensional anchors locked</div>
+                        <div class="marquee-item">&gt;&gt; Blood sigil activated</div>
+                        <div class="marquee-item">&gt;&gt; Void resonance detected</div>
+                        <div class="marquee-item">&gt;&gt; Observer effect engaged</div>
+                        <div class="marquee-item">&gt;&gt; Reality membrane thin</div>
+                        <!-- Duplicate for infinite scroll -->
+                        <div class="marquee-item">&gt;&gt; CRIMSON.PROTOCOL initiated...</div>
+                        <div class="marquee-item">&gt;&gt; Wing systems calibrated</div>
+                        <div class="marquee-item">&gt;&gt; Entity presence confirmed</div>
+                        <div class="marquee-item">&gt;&gt; Dimensional anchors locked</div>
+                        <div class="marquee-item">&gt;&gt; Blood sigil activated</div>
+                        <div class="marquee-item">&gt;&gt; Void resonance detected</div>
+                        <div class="marquee-item">&gt;&gt; Observer effect engaged</div>
+                        <div class="marquee-item">&gt;&gt; Reality membrane thin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <h1>SERAPHIM.PROTOCOL</h1>
+                <div class="subtitle">CRIMSON ITERATION // DIMENSIONAL BREACH ARCHIVE</div>
+            </header>
+
+            <!-- Tabbed Content System -->
+            <div class="tab-container">
+                <div class="tab-nav">
+                    <button class="tab-button active" onclick="openTab(event, 'tab-seraph')">SERAPH.CORE</button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-wings')">WING.ARRAY</button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-void')">VOID.BRIDGE</button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-memory')">MEMORY.LOG</button>
+                    <button class="tab-button" onclick="openTab(event, 'tab-gallery')">VISUAL.CACHE</button>
+                </div>
+
+                <!-- TAB 1: Seraph Core - Rotating 3D Seraph Entity -->
+                <div id="tab-seraph" class="tab-content active">
+                    <h2 style="color: var(--chrome-white); margin-bottom: 15px;">[SERAPH.CORE.VISUALIZATION]</h2>
+                    <p>Primary entity manifestation protocol. Interactive geometric reconstruction of the seraphim consciousness lattice.</p>
+                    <canvas id="seraph-canvas" class="canvas-display"></canvas>
+                    <div class="flipcard-container">
+                        <div class="flipcard">
+                            <div class="flipcard-front">
+                                <h3 style="color: var(--chrome-white); font-size: 24px;">ENTITY.INTERFACE</h3>
+                                <p style="margin-top: 15px; text-align: center;">Hover to reveal dimensional data</p>
+                            </div>
+                            <div class="flipcard-back">
+                                <h3 style="color: var(--chrome-white); font-size: 20px;">CLASSIFIED.DATA</h3>
+                                <p style="margin-top: 15px; font-size: 12px; text-align: center;">
+                                    Entity Type: SERAPHIM-CLASS<br>
+                                    Wing Count: 12 PRIMARY / 8 SECONDARY<br>
+                                    Dimensional Origin: UNKNOWN<br>
+                                    Threat Level: CRIMSON<br>
+                                    Status: CONTAINED
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Wing Array - Particle Wing System -->
+                <div id="tab-wings" class="tab-content">
+                    <h2 style="color: var(--chrome-white); margin-bottom: 15px;">[WING.ARRAY.SIMULATION]</h2>
+                    <p>Multi-layered wing geometry particle simulation. Each eye represents a consciousness anchor point.</p>
+                    <canvas id="wings-canvas" class="canvas-display"></canvas>
+                    <p style="margin-top: 15px; font-size: 12px;">
+                        The wing array operates on a quantum resonance frequency, each blade containing crystallized void energy. 
+                        The eye-like apertures serve as both sensory organs and dimensional breach points, allowing the entity 
+                        to perceive across multiple reality layers simultaneously.
+                    </p>
+                </div>
+
+                <!-- TAB 3: Void Bridge - Spiraling Void Portal -->
+                <div id="tab-void" class="tab-content">
+                    <h2 style="color: var(--chrome-white); margin-bottom: 15px;">[VOID.BRIDGE.GATEWAY]</h2>
+                    <p>Recursive dimensional portal visualization. Reality membrane breach interface.</p>
+                    <canvas id="void-canvas" class="canvas-display"></canvas>
+                    <div class="scrollbox">
+                        <h3 style="color: var(--chrome-white); margin-bottom: 10px;">VOID.RESEARCH.NOTES</h3>
+                        <p style="margin-bottom: 15px;">
+                            <strong style="color: var(--blood-glow);">Entry 001:</strong><br>
+                            First contact with the void bridge occurred at 03:47 UTC. The aperture manifested as a 
+                            perfect geometric spiral, each rotation pulling deeper into non-Euclidean space. Temperature 
+                            readings dropped to -273.14°C at the core, suggesting absolute zero breach.
+                        </p>
+                        <p style="margin-bottom: 15px;">
+                            <strong style="color: var(--blood-glow);">Entry 014:</strong><br>
+                            The bridge responds to observation. Quantum entanglement with observer consciousness creates 
+                            feedback loops. Multiple researchers have reported vivid dreams of crimson wings after exposure.
+                        </p>
+                        <p style="margin-bottom: 15px;">
+                            <strong style="color: var(--blood-glow);">Entry 027:</strong><br>
+                            Discovered harmonic resonance pattern. The void sings at 528Hz, the frequency of transformation. 
+                            This matches the theoretical vibration of DNA repair. Coincidence? Unlikely.
+                        </p>
+                        <p style="margin-bottom: 15px;">
+                            <strong style="color: var(--blood-glow);">Entry 043:</strong><br>
+                            BREACH EVENT. Entity emerged fully manifested for 4.7 seconds. All equipment failed. 
+                            Only recovered data: a single frame showing twelve-fold symmetry. Beautiful. Terrifying.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Memory Log - Journal Entries -->
+                <div id="tab-memory" class="tab-content">
+                    <h2 style="color: var(--chrome-white); margin-bottom: 15px;">[MEMORY.LOG.DATABASE]</h2>
+                    <div class="scrollbox">
+                        <div class="journal-entry">
+                            <div class="journal-date">2025.10.13 // 23:47:00</div>
+                            <div class="journal-title">FIRST.MANIFESTATION</div>
+                            <p>
+                                The crimson entity appeared without warning, suspended in non-space. Each wing blade 
+                                contained infinite geometric recursion. The eyes—gods, the eyes—they saw through time itself. 
+                                I could feel centuries collapsing into moments. The research team evacuated, but I stayed. 
+                                I had to know.
+                            </p>
+                        </div>
+                        <div class="journal-entry">
+                            <div class="journal-date">2025.10.14 // 04:12:33</div>
+                            <div class="journal-title">COMMUNICATION.ATTEMPT</div>
+                            <p>
+                                Attempted first contact using harmonic resonance patterns. The entity responded with 
+                                a frequency cascade that shattered three spectrometers. But within the noise, we found 
+                                structure. Mathematical proofs. Equations we've never seen. It's teaching us.
+                            </p>
+                        </div>
+                        <div class="journal-entry">
+                            <div class="journal-date">2025.10.15 // 19:00:00</div>
+                            <div class="journal-title">THE.DREAM.PROTOCOL</div>
+                            <p>
+                                Everyone who's observed the entity reports the same dream: standing in a cathedral of 
+                                crystallized blood, surrounded by infinite wings. A voice speaks in mathematics. 
+                                We're decoding the messages. They're coordinates. To where? To when?
+                            </p>
+                        </div>
+                        <div class="journal-entry">
+                            <div class="journal-date">2025.10.16 // 02:34:56</div>
+                            <div class="journal-title">DIMENSIONAL.BLEED</div>
+                            <p>
+                                Reality is becoming permeable around the containment zone. Objects phase between states. 
+                                Time runs backward for brief moments. The entity isn't trapped here—we're trapped with it. 
+                                This was never a cage. It's an invitation.
+                            </p>
+                        </div>
+                        <div class="journal-entry">
+                            <div class="journal-date">2025.10.17 // 12:00:00</div>
+                            <div class="journal-title">ACCEPTANCE</div>
+                            <p>
+                                I understand now. The seraphim isn't a threat. It's a messenger. The crimson represents 
+                                transformation—death and rebirth encoded in wavelengths of light. The wings are doors. 
+                                The eyes are windows. And I'm ready to look through.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: Gallery - Visual Archive -->
+                <div id="tab-gallery" class="tab-content">
+                    <h2 style="color: var(--chrome-white); margin-bottom: 15px;">[VISUAL.CACHE.ARCHIVE]</h2>
+                    <p>Captured moments from the observation logs. Each sigil represents a different dimensional frequency.</p>
+                    <div class="gallery-grid">
+                        <div class="gallery-item">&#10022;</div>
+                        <div class="gallery-item">&#10047;</div>
+                        <div class="gallery-item">&#10059;</div>
+                        <div class="gallery-item">&#10070;</div>
+                        <div class="gallery-item">&#10033;</div>
+                        <div class="gallery-item">&#10038;</div>
+                        <div class="gallery-item">&#10039;</div>
+                        <div class="gallery-item">&#10040;</div>
+                        <div class="gallery-item">&#9733;</div>
+                        <div class="gallery-item">&#9734;</div>
+                        <div class="gallery-item">&#9762;</div>
+                        <div class="gallery-item">&#9763;</div>
+                    </div>
+                    <canvas id="gallery-canvas" class="canvas-display"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR - AUXILIARY WIDGETS -->
+        <aside class="sidebar-right">
+            <!-- Music Player Widget -->
+            <div class="widget">
+                <div class="widget-header">[AUDIO.PLAYER]</div>
+                <div style="text-align: center; margin-bottom: 10px;">
+                    <div style="font-size: 11px; color: var(--chrome-white);">NOW PLAYING:</div>
+                    <div style="font-size: 12px; color: var(--blood-glow); margin-top: 5px;">Crimson Resonance</div>
+                    <div style="font-size: 10px; margin-top: 3px;">SERAPHIM FREQUENCIES</div>
+                </div>
+                <div class="player-controls">
+                    <button class="player-btn">PREV</button>
+                    <button class="player-btn">PLAY</button>
+                    <button class="player-btn">NEXT</button>
+                </div>
+            </div>
+
+            <!-- Stats Widget -->
+            <div class="widget">
+                <div class="widget-header">[ENTITY.STATS]</div>
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>POWER</span>
+                        <span>94%</span>
+                    </div>
+                    <div class="stat-bar-fill">
+                        <div class="stat-bar-inner" style="width: 94%;"></div>
+                    </div>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>RESONANCE</span>
+                        <span>87%</span>
+                    </div>
+                    <div class="stat-bar-fill">
+                        <div class="stat-bar-inner" style="width: 87%;"></div>
+                    </div>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>STABILITY</span>
+                        <span>76%</span>
+                    </div>
+                    <div class="stat-bar-fill">
+                        <div class="stat-bar-inner" style="width: 76%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Widget (Easter Egg) -->
+            <div class="widget">
+                <div class="widget-header">[VOID.CHAT]</div>
+                <div class="chat-messages">
+                    <div class="chat-message">
+                        <span class="chat-user">SERAPH-07:</span> initialization complete
+                    </div>
+                    <div class="chat-message">
+                        <span class="chat-user">OBSERVER-03:</span> entity status?
+                    </div>
+                    <div class="chat-message">
+                        <span class="chat-user">SERAPH-07:</span> dimensional anchors stable
+                    </div>
+                    <div class="chat-message">
+                        <span class="chat-user">VOID.SYSTEM:</span> [WARNING] reality membrane thinning
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" placeholder="enter.message..." id="chatInput">
+                    <button onclick="sendMessage()">SEND</button>
+                </div>
+            </div>
+
+            <!-- Terminal Easter Egg -->
+            <div class="widget terminal-widget">
+                <div class="terminal-line">SERAPHIM TERMINAL v7.13.2025</div>
+                <div class="terminal-line">Type 'help' for command list</div>
+                <div class="terminal-line">━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+                <div id="terminalOutput"></div>
+                <div class="terminal-line">
+                    <span class="terminal-prompt">root@seraph:~$ </span>
+                    <input type="text" class="terminal-input" id="terminalInput" onkeypress="handleTerminal(event)">
+                </div>
+            </div>
+
+            <!-- Visitor Counter Widget -->
+            <div class="widget">
+                <div class="widget-header">[OBSERVERS.COUNT]</div>
+                <div style="text-align: center; font-size: 24px; color: var(--blood-glow); margin: 10px 0;">
+                    <span id="visitorCount">001337</span>
+                </div>
+                <div style="text-align: center; font-size: 10px;">dimensional witnesses</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         THREEJS LIBRARY IMPORT
+         ═══════════════════════════════════════════════════════════ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         JAVASCRIPT CONTROL SYSTEMS
+         ═══════════════════════════════════════════════════════════ -->
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // CLOCK SYSTEM
+        // ═══════════════════════════════════════════════════════════
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            const dateStr = `${days[now.getDay()]} // ${months[now.getMonth()]} ${now.getDate()} // ${now.getFullYear()}`;
+            document.getElementById('date').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ═══════════════════════════════════════════════════════════
+        // TAB SYSTEM
+        // ═══════════════════════════════════════════════════════════
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            const tabButtons = document.getElementsByClassName('tab-button');
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // CHAT SYSTEM
+        // ═══════════════════════════════════════════════════════════
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.querySelector('.chat-messages');
+            
+            if (input.value.trim()) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'chat-message';
+                messageDiv.innerHTML = `<span class="chat-user">YOU:</span> ${input.value}`;
+                messages.appendChild(messageDiv);
+                
+                // Auto-scroll to bottom
+                messages.scrollTop = messages.scrollHeight;
+                
+                // Simulated response
+                setTimeout(() => {
+                    const responseDiv = document.createElement('div');
+                    responseDiv.className = 'chat-message';
+                    responseDiv.innerHTML = `<span class="chat-user">SERAPH-07:</span> message.received // processing...`;
+                    messages.appendChild(responseDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }, 1000);
+                
+                input.value = '';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // TERMINAL SYSTEM (EASTER EGG)
+        // ═══════════════════════════════════════════════════════════
+        function handleTerminal(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('terminalInput');
+                const output = document.getElementById('terminalOutput');
+                const command = input.value.trim().toLowerCase();
+                
+                let response = '';
+                
+                switch(command) {
+                    case 'help':
+                        response = `Available commands:\n  help - display this message\n  status - system status\n  manifest - entity manifestation\n  clear - clear terminal\n  breach - [CLASSIFIED]`;
+                        break;
+                    case 'status':
+                        response = `SERAPH SYSTEMS: ONLINE\nWING ARRAY: DEPLOYED\nVOID BRIDGE: STABLE\nTHREAT LEVEL: CRIMSON`;
+                        break;
+                    case 'manifest':
+                        response = `MANIFESTING ENTITY...\n[████████████] 100%\nSERAPH-07 PRESENCE CONFIRMED`;
+                        break;
+                    case 'clear':
+                        output.innerHTML = '';
+                        input.value = '';
+                        return;
+                    case 'breach':
+                        response = `[ACCESS DENIED]\nCLASSIFICATION LEVEL: OMEGA\nYOU ARE NOT AUTHORIZED`;
+                        break;
+                    default:
+                        response = `Command not found: ${command}\nType 'help' for available commands`;
+                }
+                
+                const commandLine = document.createElement('div');
+                commandLine.className = 'terminal-line';
+                commandLine.innerHTML = `<span class="terminal-prompt">root@seraph:~$ </span>${input.value}`;
+                output.appendChild(commandLine);
+                
+                const responseLine = document.createElement('div');
+                responseLine.className = 'terminal-line';
+                responseLine.style.whiteSpace = 'pre-line';
+                responseLine.textContent = response;
+                output.appendChild(responseLine);
+                
+                input.value = '';
+                
+                // Auto-scroll
+                const terminal = document.querySelector('.terminal-widget');
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // THREEJS BACKGROUND - PARTICLE SERAPH FIELD
+        // ═══════════════════════════════════════════════════════════
+        const bgCanvas = document.getElementById('background-canvas');
+        const bgScene = new THREE.Scene();
+        const bgCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true });
+        bgRenderer.setSize(window.innerWidth, window.innerHeight);
+        bgCamera.position.z = 50;
+
+        // Create particle system
+        const bgGeometry = new THREE.BufferGeometry();
+        const bgParticles = 2000;
+        const bgPositions = new Float32Array(bgParticles * 3);
+        
+        for (let i = 0; i < bgParticles * 3; i += 3) {
+            bgPositions[i] = (Math.random() - 0.5) * 200;
+            bgPositions[i + 1] = (Math.random() - 0.5) * 200;
+            bgPositions[i + 2] = (Math.random() - 0.5) * 200;
+        }
+        
+        bgGeometry.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+        
+        const bgMaterial = new THREE.PointsMaterial({
+            color: 0xff0000,
+            size: 0.5,
+            transparent: true,
+            opacity: 0.6
+        });
+        
+        const bgPoints = new THREE.Points(bgGeometry, bgMaterial);
+        bgScene.add(bgPoints);
+
+        function animateBackground() {
+            requestAnimationFrame(animateBackground);
+            bgPoints.rotation.x += 0.0005;
+            bgPoints.rotation.y += 0.001;
+            bgRenderer.render(bgScene, bgCamera);
+        }
+        animateBackground();
+
+        // ═══════════════════════════════════════════════════════════
+        // THREEJS SERAPH CORE - ROTATING GEOMETRIC ENTITY
+        // ═══════════════════════════════════════════════════════════
+        const seraphCanvas = document.getElementById('seraph-canvas');
+        const seraphScene = new THREE.Scene();
+        const seraphCamera = new THREE.PerspectiveCamera(75, seraphCanvas.width / seraphCanvas.height, 0.1, 1000);
+        const seraphRenderer = new THREE.WebGLRenderer({ canvas: seraphCanvas, alpha: true });
+        seraphRenderer.setSize(seraphCanvas.clientWidth, seraphCanvas.clientHeight);
+        seraphCamera.position.z = 30;
+
+        // Create central core
+        const coreGeometry = new THREE.IcosahedronGeometry(3, 1);
+        const coreMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff0000,
+            wireframe: true
+        });
+        const core = new THREE.Mesh(coreGeometry, coreMaterial);
+        seraphScene.add(core);
+
+        // Create orbital rings
+        const ringGroup = new THREE.Group();
+        for (let i = 0; i < 3; i++) {
+            const ringGeometry = new THREE.TorusGeometry(5 + i * 2, 0.1, 16, 100);
+            const ringMaterial = new THREE.MeshBasicMaterial({
+                color: 0xdc143c,
+                transparent: true,
+                opacity: 0.6
+            });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.rotation.x = Math.random() * Math.PI;
+            ring.rotation.y = Math.random() * Math.PI;
+            ringGroup.add(ring);
+        }
+        seraphScene.add(ringGroup);
+
+        function animateSeraph() {
+            requestAnimationFrame(animateSeraph);
+            core.rotation.x += 0.01;
+            core.rotation.y += 0.01;
+            ringGroup.rotation.x += 0.005;
+            ringGroup.rotation.y += 0.005;
+            seraphRenderer.render(seraphScene, seraphCamera);
+        }
+        animateSeraph();
+
+        // ═══════════════════════════════════════════════════════════
+        // THREEJS WING ARRAY - PARTICLE WING BLADES
+        // ═══════════════════════════════════════════════════════════
+        const wingsCanvas = document.getElementById('wings-canvas');
+        const wingsScene = new THREE.Scene();
+        const wingsCamera = new THREE.PerspectiveCamera(75, wingsCanvas.width / wingsCanvas.height, 0.1, 1000);
+        const wingsRenderer = new THREE.WebGLRenderer({ canvas: wingsCanvas, alpha: true });
+        wingsRenderer.setSize(wingsCanvas.clientWidth, wingsCanvas.clientHeight);
+        wingsCamera.position.z = 50;
+
+        // Create wing blades with particles
+        const wingCount = 12;
+        const wingBlades = [];
+        
+        for (let w = 0; w < wingCount; w++) {
+            const angle = (w / wingCount) * Math.PI * 2;
+            const wingGeometry = new THREE.BufferGeometry();
+            const wingParticles = 200;
+            const wingPositions = new Float32Array(wingParticles * 3);
+            
+            for (let i = 0; i < wingParticles; i++) {
+                const t = i / wingParticles;
+                const r = 5 + t * 20;
+                wingPositions[i * 3] = Math.cos(angle) * r + (Math.random() - 0.5) * 2;
+                wingPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+                wingPositions[i * 3 + 2] = Math.sin(angle) * r + (Math.random() - 0.5) * 2;
+            }
+            
+            wingGeometry.setAttribute('position', new THREE.BufferAttribute(wingPositions, 3));
+            
+            const wingMaterial = new THREE.PointsMaterial({
+                color: 0xff0000,
+                size: 0.5,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const wing = new THREE.Points(wingGeometry, wingMaterial);
+            wingBlades.push(wing);
+            wingsScene.add(wing);
+        }
+
+        // Add eye spheres
+        for (let e = 0; e < 12; e++) {
+            const angle = (e / 12) * Math.PI * 2;
+            const eyeGeometry = new THREE.SphereGeometry(0.5, 16, 16);
+            const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const eye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            eye.position.x = Math.cos(angle) * 15;
+            eye.position.z = Math.sin(angle) * 15;
+            wingsScene.add(eye);
+        }
+
+        function animateWings() {
+            requestAnimationFrame(animateWings);
+            wingBlades.forEach((wing, index) => {
+                wing.rotation.y += 0.01;
+                wing.position.y = Math.sin(Date.now() * 0.001 + index) * 2;
+            });
+            wingsRenderer.render(wingsScene, wingsCamera);
+        }
+        animateWings();
+
+        // ═══════════════════════════════════════════════════════════
+        // THREEJS VOID BRIDGE - SPIRALING PORTAL
+        // ═══════════════════════════════════════════════════════════
+        const voidCanvas = document.getElementById('void-canvas');
+        const voidScene = new THREE.Scene();
+        const voidCamera = new THREE.PerspectiveCamera(75, voidCanvas.width / voidCanvas.height, 0.1, 1000);
+        const voidRenderer = new THREE.WebGLRenderer({ canvas: voidCanvas, alpha: true });
+        voidRenderer.setSize(voidCanvas.clientWidth, voidCanvas.clientHeight);
+        voidCamera.position.z = 30;
+
+        // Create spiral geometry
+        const spiralPoints = [];
+        for (let i = 0; i < 1000; i++) {
+            const t = i / 100;
+            const angle = t * Math.PI * 4;
+            const r = t * 2;
+            spiralPoints.push(new THREE.Vector3(
+                Math.cos(angle) * r,
+                Math.sin(angle) * r,
+                t * 5 - 25
+            ));
+        }
+
+        const spiralGeometry = new THREE.BufferGeometry().setFromPoints(spiralPoints);
+        const spiralMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
+        const spiral = new THREE.Line(spiralGeometry, spiralMaterial);
+        voidScene.add(spiral);
+
+        // Add portal rings
+        for (let i = 0; i < 5; i++) {
+            const ringGeometry = new THREE.TorusGeometry(5 + i * 3, 0.2, 16, 100);
+            const ringMaterial = new THREE.MeshBasicMaterial({
+                color: 0xdc143c,
+                transparent: true,
+                opacity: 0.3 - i * 0.05
+            });
+            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+            ring.position.z = -i * 5;
+            voidScene.add(ring);
+        }
+
+        function animateVoid() {
+            requestAnimationFrame(animateVoid);
+            spiral.rotation.z += 0.02;
+            voidRenderer.render(voidScene, voidCamera);
+        }
+        animateVoid();
+
+        // ═══════════════════════════════════════════════════════════
+        // THREEJS GALLERY - FLOATING GEOMETRIC ARTIFACTS
+        // ═══════════════════════════════════════════════════════════
+        const galleryCanvas = document.getElementById('gallery-canvas');
+        const galleryScene = new THREE.Scene();
+        const galleryCamera = new THREE.PerspectiveCamera(75, galleryCanvas.width / galleryCanvas.height, 0.1, 1000);
+        const galleryRenderer = new THREE.WebGLRenderer({ canvas: galleryCanvas, alpha: true });
+        galleryRenderer.setSize(galleryCanvas.clientWidth, galleryCanvas.clientHeight);
+        galleryCamera.position.z = 40;
+
+        // Create floating geometric shapes
+        const geometries = [
+            new THREE.TetrahedronGeometry(2),
+            new THREE.OctahedronGeometry(2),
+            new THREE.IcosahedronGeometry(2),
+            new THREE.DodecahedronGeometry(2)
+        ];
+
+        const floatingShapes = [];
+        
+        for (let i = 0; i < 12; i++) {
+            const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+            const material = new THREE.MeshBasicMaterial({
+                color: 0xff0000,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            const shape = new THREE.Mesh(geometry, material);
+            
+            shape.position.x = (Math.random() - 0.5) * 50;
+            shape.position.y = (Math.random() - 0.5) * 30;
+            shape.position.z = (Math.random() - 0.5) * 30;
+            
+            floatingShapes.push({
+                mesh: shape,
+                velocity: {
+                    x: (Math.random() - 0.5) * 0.02,
+                    y: (Math.random() - 0.5) * 0.02
+                }
+            });
+            
+            galleryScene.add(shape);
+        }
+
+        function animateGallery() {
+            requestAnimationFrame(animateGallery);
+            
+            floatingShapes.forEach(shape => {
+                shape.mesh.rotation.x += 0.01;
+                shape.mesh.rotation.y += 0.01;
+                shape.mesh.position.x += shape.velocity.x;
+                shape.mesh.position.y += shape.velocity.y;
+                
+                if (Math.abs(shape.mesh.position.x) > 25) shape.velocity.x *= -1;
+                if (Math.abs(shape.mesh.position.y) > 15) shape.velocity.y *= -1;
+            });
+            
+            galleryRenderer.render(galleryScene, galleryCamera);
+        }
+        animateGallery();
+
+        // ═══════════════════════════════════════════════════════════
+        // RESPONSIVE WINDOW RESIZE HANDLER
+        // ═══════════════════════════════════════════════════════════
+        window.addEventListener('resize', () => {
+            // Background
+            bgCamera.aspect = window.innerWidth / window.innerHeight;
+            bgCamera.updateProjectionMatrix();
+            bgRenderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // Seraph
+            const seraphWidth = seraphCanvas.clientWidth;
+            const seraphHeight = seraphCanvas.clientHeight;
+            seraphCamera.aspect = seraphWidth / seraphHeight;
+            seraphCamera.updateProjectionMatrix();
+            seraphRenderer.setSize(seraphWidth, seraphHeight);
+            
+            // Wings
+            const wingsWidth = wingsCanvas.clientWidth;
+            const wingsHeight = wingsCanvas.clientHeight;
+            wingsCamera.aspect = wingsWidth / wingsHeight;
+            wingsCamera.updateProjectionMatrix();
+            wingsRenderer.setSize(wingsWidth, wingsHeight);
+            
+            // Void
+            const voidWidth = voidCanvas.clientWidth;
+            const voidHeight = voidCanvas.clientHeight;
+            voidCamera.aspect = voidWidth / voidHeight;
+            voidCamera.updateProjectionMatrix();
+            voidRenderer.setSize(voidWidth, voidHeight);
+            
+            // Gallery
+            const galleryWidth = galleryCanvas.clientWidth;
+            const galleryHeight = galleryCanvas.clientHeight;
+            galleryCamera.aspect = galleryWidth / galleryHeight;
+            galleryCamera.updateProjectionMatrix();
+            galleryRenderer.setSize(galleryWidth, galleryHeight);
+        });
+
+        // ═══════════════════════════════════════════════════════════
+        // VISITOR COUNTER ANIMATION
+        // ═══════════════════════════════════════════════════════════
+        setInterval(() => {
+            const counter = document.getElementById('visitorCount');
+            let current = parseInt(counter.textContent);
+            current += Math.floor(Math.random() * 3);
+            counter.textContent = String(current).padStart(6, '0');
+        }, 5000);
+
+        // ═══════════════════════════════════════════════════════════
+        // INITIALIZATION COMPLETE
+        // ═══════════════════════════════════════════════════════════
+        console.log('%c SERAPHIM.PROTOCOL INITIALIZED ', 'background: #8B0000; color: #ffffff; font-size: 16px; padding: 10px;');
+        console.log('%c CRIMSON ITERATION ACTIVE ', 'background: #DC143C; color: #ffffff; font-size: 12px; padding: 5px;');
+        console.log('%c All systems operational. Dimensional breach contained. ', 'color: #ff0000; font-size: 10px;');
+    </script>
+</body>
+</html>
